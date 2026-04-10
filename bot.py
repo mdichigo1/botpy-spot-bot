@@ -14,7 +14,7 @@ symbol = 'BTC/USDT'
 CHAT_ID = None
 bot_running = False
 
-# 💰 ACCOUNT
+
 balance = 1000
 trades = []
 trade_history = []
@@ -22,7 +22,6 @@ total_profit = 0
 wins = 0
 losses = 0
 
-# 🎯 LEVELS (RSI + SIZE)
 LEVELS = [
     {"buy": 45, "sell": 55, "size": 100},
     {"buy": 35, "sell": 60, "size": 50},
@@ -34,13 +33,13 @@ triggered_levels = set()
 STOP_LOSS = 0.99
 TAKE_PROFIT = 1.02
 
-# ⚡ CACHE
+
 last_price = None
 last_rsi = None
 last_ema = None
 last_message_time = 0
 
-# 📊 RSI
+
 def calculate_rsi(data, period=14):
     delta = data['close'].diff()
     gain = (delta.where(delta > 0, 0)).rolling(window=period).mean()
@@ -48,7 +47,6 @@ def calculate_rsi(data, period=14):
     rs = gain / loss
     return 100 - (100 / (1 + rs))
 
-# 🔒 SAFE SEND (ANTI TIMEOUT)
 async def safe_send(context, text):
     global last_message_time
 
@@ -63,7 +61,6 @@ async def safe_send(context, text):
         except:
             await asyncio.sleep(1)
 
-# 🤖 AUTO LOOP
 async def auto_signal(context: ContextTypes.DEFAULT_TYPE):
     global last_price, last_rsi, last_ema
     global balance, trades, total_profit, wins, losses
@@ -90,7 +87,7 @@ async def auto_signal(context: ContextTypes.DEFAULT_TYPE):
 
         print(f"RSI: {rsi}, Price: {price}")
 
-        # 🟢 BUY
+        # BUY
         for lvl in LEVELS:
             if (
                 rsi < lvl["buy"]
@@ -116,12 +113,12 @@ async def auto_signal(context: ContextTypes.DEFAULT_TYPE):
                     f"🟢 BUY ${lvl['size']} | RSI<{lvl['buy']} @ {price}"
                 )
 
-        # 🔄 RESET
+        #  RESET
         for lvl in LEVELS:
             if rsi > lvl["buy"] + 2:
                 triggered_levels.discard(lvl["buy"])
 
-        # 🔴 SELL / MANAGE
+        #  SELL 
         new_trades = []
 
         for t in trades:
@@ -162,7 +159,7 @@ async def auto_signal(context: ContextTypes.DEFAULT_TYPE):
     except Exception as e:
         print("Error:", e)
 
-# 📲 COMMANDS
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global CHAT_ID
@@ -237,7 +234,7 @@ async def setlevels(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except:
         await update.message.reply_text("Usage:\n/setlevels 45 55 100 35 60 50")
 
-# 🚀 RUN
+
 
 request = HTTPXRequest(connect_timeout=10, read_timeout=10)
 
